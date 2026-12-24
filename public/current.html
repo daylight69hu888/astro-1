@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Current Position — Cosmic Yantra</title>
+<meta name="description" content="Live sidereal positions of all nine grahas with nakshatra stay times, today's Moon nakshatra, and today's Hora — Vedic mundane research terminal." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="/css/current.css" />
+</head>
+<body>
+
+<div class="starfield" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="topbar__glyph">&#9737;</span>
+    <div class="topbar__title">
+      <span class="topbar__name">COSMIC YANTRA</span>
+      <span class="topbar__sub">Vedic &amp; Mundane Research Terminal</span>
+    </div>
+  </div>
+  <nav class="topbar__nav">
+    <a href="/index.html" class="topbar__link">Birth Chart</a>
+    <a href="/transit.html" class="topbar__link">Transit Dashboard</a>
+    <a href="/countries.html" class="topbar__link">Countries</a>
+    <a href="/mundane.html" class="topbar__link">World Events</a>
+    <a href="/reports.html" class="topbar__link">Reports</a>
+    <a href="/current.html" class="topbar__link topbar__link--active">Current Position</a>
+  </nav>
+  <div class="topbar__clock">
+    <div class="clock__row"><span class="clock__label">UTC</span><span class="clock__value" id="clockUTC">--:--:--</span></div>
+    <div class="clock__row"><span class="clock__label">GAST</span><span class="clock__value" id="clockGAST">--:--:--</span></div>
+  </div>
+</header>
+
+<main class="cp">
+
+  <!-- ============ 1. LIVE WHEEL ============ -->
+  <section class="cp-card cp-hero" aria-label="Live planetary wheel">
+    <div class="cp-hero__top">
+      <div>
+        <h1 class="panel__title">Current Position</h1>
+        <p class="panel__note">The sky right now &mdash; sidereal (Lahiri), seen from Earth. The outer ring is the 27 nakshatras, the next ring the 12 rashis, and each planet sits at its true degree. Drag to rotate and tilt; tap a planet for details.</p>
+      </div>
+      <div class="cp-live"><span class="cp-live__dot"></span><span id="cpLiveText">Connecting&hellip;</span></div>
+    </div>
+
+    <div class="cp-loc">
+      <div class="cp-loc__row">
+        <div class="cp-loc__current"><span class="cp-loc__pin">&#9678;</span> <strong id="cpLocName">New Delhi</strong> <span class="cp-dim" id="cpLocMeta"></span></div>
+        <button type="button" class="cp-link" id="cpLocChange">Change location</button>
+      </div>
+      <p class="cp-loc__note" id="cpLocNote" hidden>Showing New Delhi until you choose your own place &mdash; sunrise (and therefore the Hora timings) differs from city to city.</p>
+      <div class="cp-loc__panel" id="cpLocPanel" hidden>
+        <button type="button" class="btn-secondary" id="cpGeo">Use my current location</button>
+        <div class="cp-chips" id="cpPresets"></div>
+        <div class="cp-loc__search">
+          <input type="text" id="cpLocSearch" placeholder="Search any city, e.g. Raiganj, India" autocomplete="off" />
+          <button type="button" class="btn-secondary" id="cpLocGo">Search</button>
+        </div>
+        <p class="cp-dim" id="cpLocHint"></p>
+        <div id="cpLocResults"></div>
+      </div>
+    </div>
+
+    <div class="cp-error" id="cpError" hidden></div>
+
+    <div class="cp-wheel">
+      <div class="cp-wheel__tools">
+        <div class="toggle">
+          <button type="button" class="toggle__opt toggle__opt--active" id="cpMode3d">3D view</button>
+          <button type="button" class="toggle__opt" id="cpModeFlat">Flat view</button>
+        </div>
+        <button type="button" class="cp-link" id="cpReset">Reset view</button>
+      </div>
+      <div class="cp-wheel__stage" id="cpStage">
+        <canvas id="cpCanvas" aria-label="Live wheel of the nine grahas against the 27 nakshatras and 12 rashis"></canvas>
+        <div class="cp-tip" id="cpTip" hidden></div>
+      </div>
+      <p class="cp-wheel__legend">Earth at the centre &middot; 0&deg; Aries at 9 o&rsquo;clock, signs run anticlockwise &middot; glowing sector = nakshatra a planet is in &middot; bright outline = the Moon&rsquo;s nakshatra &middot; &#8478; = retrograde</p>
+    </div>
+
+    <div class="cp-selected" id="cpSelected"></div>
+  </section>
+
+  <!-- ============ 2. PLANET POSITIONS (TEXT) ============ -->
+  <section class="cp-card" aria-label="Planetary positions">
+    <div class="cp-sec-head">
+      <div>
+        <h2 class="cp-h2">Planetary Positions</h2>
+        <p class="panel__note">Where every graha is right now, the nakshatra it is in, and the exact time window it stays in that nakshatra. Times are shown for the selected location.</p>
+      </div>
+      <button type="button" class="btn-secondary" id="cpCopy">Copy as text</button>
+    </div>
+    <div class="cp-planets" id="cpPlanets"></div>
+  </section>
+
+  <!-- ============ 3. MOON NAKSHATRA ============ -->
+  <section class="cp-card" aria-label="Today's Moon nakshatra">
+    <h2 class="cp-h2">Today&rsquo;s Moon Nakshatra</h2>
+    <p class="panel__note" id="cpMoonDayLabel"></p>
+    <div class="cp-moon">
+      <div class="cp-moon__hero">
+        <canvas id="cpMoonDisc" width="96" height="96" aria-hidden="true"></canvas>
+        <div id="cpMoonNow"></div>
+      </div>
+      <div id="cpMoonSpan"></div>
+      <div class="cp-padas" id="cpPadas"></div>
+      <div id="cpMoonNext"></div>
+    </div>
+    <h3 class="cp-h3">Nakshatras through today</h3>
+    <div class="table-wrap">
+      <table class="cp-table">
+        <thead><tr><th>#</th><th>Nakshatra</th><th>Lord</th><th>From</th><th>Until</th></tr></thead>
+        <tbody id="cpMoonRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 4. HORA ============ -->
+  <section class="cp-card" aria-label="Today's Hora">
+    <h2 class="cp-h2">Today&rsquo;s Hora</h2>
+    <p class="panel__note">Each day is split into 24 planetary hours &mdash; 12 between sunrise and sunset, 12 between sunset and the next sunrise &mdash; and each hora belongs to one planet. The first hora after sunrise belongs to the lord of the weekday.</p>
+    <p class="cp-empty" id="cpHoraEmpty" hidden></p>
+    <div id="cpHoraContent">
+      <div class="cp-hora-meta" id="cpHoraMeta"></div>
+      <div class="cp-hora-now" id="cpHoraNow"></div>
+      <div class="table-wrap">
+        <table class="cp-table cp-table--hora">
+          <thead><tr><th>#</th><th>Hora of</th><th>From</th><th>Until</th><th class="cp-hide-sm">Traditionally favours</th></tr></thead>
+          <tbody id="cpHoraRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>Ephemeris: astronomy-engine (pure JS) &middot; Ayan&#257;&#7747;&#347;a: Lahiri (Chitrapak&#7779;a) &middot; Geocentric positions; Hora uses local sunrise &amp; sunset</span>
+  <span>For mundane / research purposes. Traditional hora associations are indicative, not guarantees.</span>
+</footer>
+
+<script src="/js/cosmic-chakra.js"></script>
+<script src="/js/current.js"></script>
+</body>
+</html>
